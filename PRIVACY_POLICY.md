@@ -2,75 +2,84 @@
 
 **Last updated:** July 2026
 
-GermsNach is a single browser extension for Germs.io with two features:
-
-- **Visual customization** — lets you change the game's UI colors (borders, text, background, cell background) and, optionally, upload and share custom skins via login.
-- **High Scores** — displays a personal high-score leaderboard for the Virus Feed and Self Feed game modes, directly in the game UI.
-
-This document explains what data each feature collects, how it's used, and how it's stored.
-
----
+GermsNach ("the extension") is a browser extension for Chrome, Edge, and Brave
+that customizes the visual interface of Germs.io (borders, background, cell
+background) and adds optional features: high scores, custom skin panel, and
+custom emotes. This policy explains what data the extension processes, how
+it's used, and how it's stored.
 
 ## 1. Data stored locally on your device
 
-The extension uses the browser's `chrome.storage.local` API for two purposes:
+The following settings are stored using the browser's `chrome.storage.local`
+API and **never leave your device**:
 
-- **Visual preferences:** UI color, background color, cell background style, and menu zoom level. Never transmitted anywhere.
-- **High Scores backup:** a local copy of your own best scores, used only as a fallback if the remote server is temporarily unreachable.
+- UI color and background color preferences
+- Cell background preference
+- Menu zoom level
+- Custom photo URL (if you set one in the money-square panel)
+- Favorite skins (URLs and names you save)
+- Applied skin preference
+- Saved nicknames (for quick use in the My Names tab)
+- Skin reports (stored locally, not transmitted)
 
-Both are stored only on your device and are deleted if you uninstall the extension.
+This data is not transmitted to any server and is deleted when you uninstall
+the extension or clear browser data for the extension.
 
-## 2. Data processed via the optional Skin Panel (requires login)
+## 2. Data transmitted to third-party services
 
-If you choose to log in (via Discord or Google OAuth) to use the skin panel, the extension connects to a Supabase backend to provide the following features:
+### 2a. Supabase (public skins & high scores)
 
-- **Account identification:** your Supabase user ID, and the username/avatar returned by the OAuth provider you choose.
-- **Uploaded skins:** the skin name, image URL, and tags you submit.
-- **Interactions:** likes, favorites, and reports you make on skins (linked to your user ID).
-- **Saved nicknames:** custom nicknames you save for quick access in-game (max 5, per Row Level Security rules).
+When you browse the **Skins > Public** tab, the extension reads a list of
+publicly-uploaded skins from a Supabase database (skin name, image URL,
+username). No authentication is needed — this is read-only public data.
 
-All of this data is protected by Row Level Security (RLS) on the backend: you can only read your own private data, and can only insert, update, or delete rows tied to your own account. Other users can see publicly-visible content you choose to publish (uploaded skins, like/favorite counts), but not your account identifiers.
+When you play supported game modes (Virus Feed, Self Feed), your **score,
+player name, and a hashed player identifier** are submitted to Supabase to
+display a high scores leaderboard. This submission is anonymous (no
+login/account required). Scores are stored in two tables:
 
-We do not sell or share this data with third parties. We do not use it for advertising or tracking.
+- All-time leaderboard (`nach_best_scores`)
+- Weekly top 3 (`nach_weekly_scores`)
 
-## 3. High Scores — Data collected
+If you do not want your scores submitted, do not use the high scores feature.
 
-This feature does **not** require login and does **not** use Google or Discord OAuth sign-in — it never requests access to your email or any Google account data.
+### 2b. Imgur
 
-While you play Germs.io in **Virus Feed** or **Self Feed** mode, the extension reads the following information that is already visible on the game page:
+If you paste an Imgur URL into the Photo panel, the extension references that
+URL to display the image. The extension does not upload anything to Imgur.
 
-- **Nickname:** the name you type into the game's own nickname field before playing. Used only as a display label on the leaderboard.
-- **Game-provided identifier:** a short ID extracted from the public avatar image URL the game itself displays for your account. This is used only to prevent the same account from appearing twice on the leaderboard under different nicknames — it is not linked to your email, password, or any other Google account data, and no Google sign-in is performed by this feature.
-- **Best mass (score) and time survived:** your highest recorded mass and how long you stayed alive, per game mode.
-
-When you beat your own previous best in a supported mode, this information is sent to our Supabase backend and stored in a dedicated table. Submissions are only accepted through a restricted, rate-limited server-side function, which also rejects any submission that does not improve on your previous best for that mode. Direct write access to the underlying table is disabled — only this function can write to it.
-
-**Data visibility:** the leaderboard is public — your nickname, best mass, and time survived for each mode are visible to anyone using the extension, similar to the game's own native rankings. We do not sell this data, share it with advertisers, or use it for tracking.
-
-## 4. What we do NOT collect
+## 3. What we do NOT collect
 
 - We do not collect browsing history outside of germs.io.
 - We do not collect payment information.
 - We do not use analytics or third-party tracking scripts.
-- The extension does not collect your email address or require a Google/Discord account, except for the optional Skin Panel login described in Section 2.
+- We do not use OAuth logins, accounts, or authentication of any kind.
+- We do not collect or transmit your Discord, Google, or any other social
+  identity.
 
-## 5. Third-party services
+## 4. Third-party services
 
-- **Supabase** (database and, for the Skin Panel only, authentication provider) — see [Supabase's Privacy Policy](https://supabase.com/privacy).
-- **Discord / Google OAuth** (Skin Panel login only) — governed by their respective privacy policies.
-- **Imgur** (if you paste an image URL in the Skin Panel) — images are only referenced by URL, not uploaded by us.
+- **Supabase** (database) — see [Supabase's Privacy Policy](https://supabase.com/privacy).
+  Used for public skin listing and high score storage. Both are read-only or
+  anonymous-write; no account creation is required.
+- **Imgur** (if you paste an image URL) — images are only referenced by URL,
+  not uploaded by the extension.
 
-## 6. Data deletion
+## 5. Data deletion
 
-- **Skin Panel data:** you can delete your uploaded skins, saved nicknames, likes, and favorites at any time from within the extension.
-- **High Scores data:** to request removal of your leaderboard entry, contact us via the GitHub repository issues page with the game-provided identifier or nickname associated with the score.
+To clear all locally stored data: go to `chrome://extensions` → GermsNach →
+details → `Extension options` or right-click the extension icon → `Manage
+Extension` → `Clear storage`.
 
-To request full account data deletion, contact us via the GitHub repository issues page.
+Scores submitted to Supabase are not personally identifiable beyond the player
+name you enter in the game. There is no account system, so deletion of remote
+scores must be requested via the GitHub repository issues page.
 
-## 7. Changes to this policy
+## 6. Changes to this policy
 
-We may update this policy as the extension evolves. Changes will be reflected in this document with an updated "Last updated" date.
+We may update this policy as the extension evolves. Changes will be reflected
+in this document with an updated "Last updated" date.
 
-## 8. Contact
+## 7. Contact
 
 For questions about this policy, open an issue on the project's GitHub repository.
