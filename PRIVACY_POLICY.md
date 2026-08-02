@@ -1,6 +1,6 @@
 # Privacy Policy — GermsNach
 
-**Last updated:** July 2026
+**Last updated:** August 2026
 
 GermsNach ("the extension") is a browser extension for Chrome, Edge, and Brave
 that customizes the visual interface of Germs.io (borders, background, cell
@@ -21,6 +21,7 @@ API and **never leave your device**:
 - Applied skin preference
 - Saved nicknames (for quick use in the My Names tab)
 - Skin reports (stored locally, not transmitted)
+- Recovery key (a private 12-word recovery phrase stored masked on your device)
 
 This data is not transmitted to any server and is deleted when you uninstall
 the extension or clear browser data for the extension.
@@ -33,15 +34,27 @@ When you browse the **Skins > Public** tab, the extension reads a list of
 publicly-uploaded skins from a Supabase database (skin name, image URL,
 username). No authentication is needed — this is read-only public data.
 
+You can also **upload your own skins** (image URL and name) to the cloud using
+the same Supabase anonymous session. Uploaded skins can be set as **public**
+(visible to everyone) or **private** (visible only to you), and you can delete
+them from the cloud at any time.
+
 When you play supported game modes (Virus Feed, Self Feed), your **score,
 player name, and a hashed player identifier** are submitted to Supabase to
-display a high scores leaderboard. This submission is anonymous (no
-login/account required). Scores are stored in two tables:
+display a high scores leaderboard. This submission uses **Supabase anonymous
+authentication** (a randomly generated anonymous session created on your
+device — no email, login, or account required). Scores are stored in two
+tables:
 
 - All-time leaderboard (`nach_best_scores`)
 - Weekly top 3 (`nach_weekly_scores`)
 
 If you do not want your scores submitted, do not use the high scores feature.
+
+**Recovery key:** if you use the optional account recovery feature, only a
+cryptographic **hash** of your recovery key (never the key itself) is sent to
+Supabase Edge Functions to set up or restore your anonymous data. Your 12-word
+recovery phrase never leaves your device.
 
 ### 2b. Imgur
 
@@ -53,9 +66,9 @@ URL to display the image. The extension does not upload anything to Imgur.
 - We do not collect browsing history outside of germs.io.
 - We do not collect payment information.
 - We do not use analytics or third-party tracking scripts.
-- We do not use OAuth logins, accounts, or authentication of any kind.
-- We do not collect or transmit your Discord, Google, or any other social
-  identity.
+- We do not require OAuth logins or accounts of any kind. A Supabase
+  anonymous session (random identifier, no personal data) is used only to
+  associate your scores and uploaded skins with your device.
 
 ## 4. Third-party services
 
@@ -72,8 +85,14 @@ details → `Extension options` or right-click the extension icon → `Manage
 Extension` → `Clear storage`.
 
 Scores submitted to Supabase are not personally identifiable beyond the player
-name you enter in the game. There is no account system, so deletion of remote
-scores must be requested via the GitHub repository issues page.
+name you enter in the game. They are linked only to a random anonymous session
+identifier on your device (no account system). To delete your remote scores,
+open an issue on the GitHub repository and provide the session identifier shown
+in the extension's High Scores panel. Local anonymous sessions can be cleared
+with the "Clear storage" option above.
+
+Your uploaded skins can be deleted at any time directly from the **My Skins >
+Cloud** panel (trash icon), without contacting us.
 
 ## 6. Changes to this policy
 
